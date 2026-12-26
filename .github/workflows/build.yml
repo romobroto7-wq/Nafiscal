@@ -1,3 +1,4 @@
+
 name: Build Nafiscal APK
 
 on:
@@ -21,6 +22,11 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+
+      - name: Generate Android platform
+        run: |
+          flutter create --platforms=android --project-name nafiscal_payment_system "$RUNNER_TEMP/nafiscal_scaffold"
+          cp -R "$RUNNER_TEMP/nafiscal_scaffold/android" Nafiscal_Payment_System_v1/
 
       - name: Install dependencies
         working-directory: Nafiscal_Payment_System_v1
