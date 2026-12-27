@@ -18,10 +18,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract cloud source
+      - name: Extract Nafiscal source
         run: |
           mkdir -p nafiscal_app
-          unzip -o Nafiscal_Payment_System_v2_Cloud_Source.zip -d nafiscal_app
+          unzip -o Nafiscal_Payment_System_v2_Cloud_Source_REPAIRED.zip -d nafiscal_app
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -36,6 +36,10 @@ jobs:
         working-directory: nafiscal_app
         run: flutter pub get
 
+      - name: Analyze Flutter code
+        working-directory: nafiscal_app
+        run: flutter analyze
+
       - name: Build APK
         working-directory: nafiscal_app
         env:
@@ -49,5 +53,8 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Nafiscal-Payment-System-v2-Cloud
+          name: Nafiscal-Payment-System
           path: nafiscal_app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
