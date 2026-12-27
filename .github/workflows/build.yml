@@ -27,10 +27,21 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          cache: true
 
       - name: Generate Android platform
         working-directory: nafiscal_app
         run: flutter create . --platforms=android --org com.nafiscal
+
+      - name: Configure Android internet permission
+        working-directory: nafiscal_app
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if ! grep -q 'android.permission.INTERNET' "$MANIFEST"; then
+            sed -i '/<manifest/a\    <uses-permission android:name="android.permission.INTERNET"/>' "$MANIFEST"
+          fi
+          echo "Checking INTERNET permission:"
+          grep 'android.permission.INTERNET' "$MANIFEST"
 
       - name: Install dependencies
         working-directory: nafiscal_app
@@ -53,5 +64,6 @@ jobs:
           path: nafiscal_app/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
+
 
 
