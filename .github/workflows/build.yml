@@ -16,7 +16,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Extract project ZIP
-        run: unzip Nafiscal_Payment_System_v1_Source.zip
+        run: unzip Nafiscal_Payment_System_v1_Source1.zip
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
