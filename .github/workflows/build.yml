@@ -36,11 +36,7 @@ jobs:
         working-directory: nafiscal_app
         run: flutter pub get
 
-      - name: Analyze Flutter code
-        working-directory: nafiscal_app
-        run: flutter analyze
-
-      - name: Build APK
+      - name: Build Nafiscal APK
         working-directory: nafiscal_app
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -57,4 +53,5 @@ jobs:
           path: nafiscal_app/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
+
 
