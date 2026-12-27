@@ -3,6 +3,9 @@ name: Build Nafiscal APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -15,8 +18,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract project ZIP
-        run: unzip Nafiscal_Payment_System_v1_Source1.zip
+      - name: Extract cloud source
+        run: |
+          mkdir -p nafiscal_app
+          unzip -o Nafiscal_Payment_System_v2_Cloud_Source.zip -d nafiscal_app
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -24,20 +29,25 @@ jobs:
           channel: stable
 
       - name: Generate Android platform
-        run: |
-          flutter create --platforms=android --project-name nafiscal_payment_system "$RUNNER_TEMP/nafiscal_scaffold"
-          cp -R "$RUNNER_TEMP/nafiscal_scaffold/android" Nafiscal_Payment_System_v1/
+        working-directory: nafiscal_app
+        run: flutter create . --platforms=android --org com.nafiscal
 
       - name: Install dependencies
-        working-directory: Nafiscal_Payment_System_v1
+        working-directory: nafiscal_app
         run: flutter pub get
 
       - name: Build APK
-        working-directory: Nafiscal_Payment_System_v1
-        run: flutter build apk --release
+        working-directory: nafiscal_app
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          flutter build apk --release \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Nafiscal-Payment-System-APK
-          path: Nafiscal_Payment_System_v1/build/app/outputs/flutter-apk/app-release.apk
+          name: Nafiscal-Payment-System-v2-Cloud
+          path: nafiscal_app/build/app/outputs/flutter-apk/app-release.apk
